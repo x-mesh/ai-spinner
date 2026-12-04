@@ -10,6 +10,8 @@ The package has 72 style sets. Each set has nine states, such as `searching`, `s
 
 See all sets and copy the code for your choice in the [gallery](https://x-mesh.github.io/ai-spinner/).
 
+To integrate with a coding assistant, use **Copy AI Prompt** in the gallery or give the assistant the [integration guide (llms.txt)](https://x-mesh.github.io/ai-spinner/llms.txt).
+
 - No runtime dependencies. React is optional.
 - Each set is a separate module. Your bundle contains only the sets that you import.
 - The spinner follows your page colors, stops when it is off screen, and obeys `prefers-reduced-motion`.
@@ -43,6 +45,7 @@ The component file has the `'use client'` directive, so you can use it in React 
 | `set` | `SpinnerSet` | `matrix` | The style set. Import it from `@x-mesh/ai-spinner/sets/<name>`. |
 | `size` | `number` | `64` | Width and height in CSS pixels. Below 32, each set uses a simpler compact design. |
 | `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `auto` uses the CSS `color` of the canvas. `light` and `dark` use a fixed ink. |
+| `color` | `string \| null` | unset | CSS color to use as ink in any theme. Use `null` to restore theme-based ink. |
 | `speed` | `number` | `1` | Multiplies the animation speed. |
 | `paused` | `boolean` | `false` | Stops the animation on the current frame. |
 | `startAt` | `number` | unset | Animation time in seconds. When paused, the spinner shows this frame. |
@@ -117,7 +120,9 @@ To show a still preview of a set, use `icon` with `paused` and `startAt`:
 
 ## Colors and dark mode
 
-With `theme="auto"`, the spinner uses the CSS `color` of the canvas. Set the color on the spinner or on a parent element:
+Pass `color="#417add"` in React or `{ color: '#417add' }` in the vanilla options to set an explicit ink.
+
+With `theme="auto"` and no explicit color, the spinner uses the CSS `color` of the canvas. Set the color on the spinner or on a parent element:
 
 ```css
 .reply { color: #444; }

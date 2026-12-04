@@ -9,9 +9,23 @@ type Appearance = 'system' | 'light' | 'dark'
 const APPEARANCES: Appearance[] = ['system', 'light', 'dark']
 const SPINNER_THEMES: SpinnerTheme[] = ['auto', 'light', 'dark']
 
+const COLORS = {
+  default: null,
+  blue: '#417add',
+  green: '#258855',
+  purple: '#8b62d9',
+} as const
+
+type ColorChoice = keyof typeof COLORS | 'custom'
+
 function App() {
   const [appearance, setAppearance] = useState<Appearance>('system')
   const [spinnerTheme, setSpinnerTheme] = useState<SpinnerTheme>('auto')
+  const [colorChoice, setColorChoice] = useState<ColorChoice>('default')
+  const [customColor, setCustomColor] = useState('#417add')
+  const [hexInput, setHexInput] = useState(customColor)
+  const validHex = /^#[0-9a-f]{6}$/i.test(hexInput)
+  const color = colorChoice === 'custom' ? customColor : COLORS[colorChoice]
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(false)
   const [avatarState, setAvatarState] = useState<SpinnerState>('searching')
@@ -29,7 +43,7 @@ function App() {
   return (
     <main className="page">
       <header className="head">
-        <Spinner set={set} state="breathing" size={64} theme={spinnerTheme} speed={speed} paused={paused} />
+        <Spinner set={set} state="breathing" size={64} theme={spinnerTheme} color={color} speed={speed} paused={paused} />
         <div>
           <h1>AI Spinner</h1>
           <p className="lede">
@@ -66,6 +80,7 @@ function App() {
                   startAt={value.icon.t}
                   size={24}
                   theme={spinnerTheme}
+                  color={color}
                   speed={speed}
                   paused={paused || (set !== value && previewId !== value.id)}
                   decorative
@@ -94,7 +109,7 @@ function App() {
             ))}
           </div>
           <p className="hint">
-            Sets <code>data-theme</code> on <code>&lt;html&gt;</code>. Spinners on <code>auto</code> follow it live.
+            Sets <code>data-theme</code> on <code>&lt;html&gt;</code>. The default ink on <code>auto</code> follows the page.
           </p>
         </div>
 
@@ -115,8 +130,48 @@ function App() {
             ))}
           </div>
           <p className="hint">
-            <code>light</code> and <code>dark</code> pin the ink and ignore the page.
+            Controls the default ink. A selected color overrides it.
           </p>
+        </div>
+
+        <div className="control usage-field">
+          <label className="control-label" htmlFor="spinner-color">Spinner color</label>
+          <div className="color-controls">
+            <select id="spinner-color" value={colorChoice}
+              onChange={(event) => setColorChoice(event.target.value as ColorChoice)}>
+              <option value="default">Default</option>
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+              <option value="purple">Purple</option>
+              <option value="custom">Custom</option>
+            </select>
+            {colorChoice === 'custom' && (
+              <>
+                <input type="color" aria-label="Custom spinner color" value={customColor}
+                  onChange={(event) => {
+                    setCustomColor(event.target.value)
+                    setHexInput(event.target.value)
+                  }} />
+                <input
+                  className="hex-input"
+                  aria-label="HEX color"
+                  aria-invalid={!validHex}
+                  aria-describedby={validHex ? undefined : 'hex-hint'}
+                  value={hexInput}
+                  maxLength={7}
+                  spellCheck={false}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setHexInput(value)
+                    if (/^#[0-9a-f]{6}$/i.test(value)) setCustomColor(value)
+                  }}
+                />
+              </>
+            )}
+          </div>
+          {colorChoice === 'custom' && !validHex && (
+            <p className="hint" id="hex-hint">Enter a color like #417add.</p>
+          )}
         </div>
 
         <div className="control">
@@ -156,11 +211,12 @@ function App() {
         state={avatarState}
         onStateChange={setAvatarState}
         theme={spinnerTheme}
+        color={color}
         speed={speed}
         paused={paused}
       />
 
-      <section aria-labelledby="gallery-title">
+      <section className="workbench-output" aria-labelledby="gallery-title">
         <h2 id="gallery-title">
           Nine states <span className="dim">at size 64</span>
         </h2>
@@ -178,6 +234,7 @@ function App() {
                   state={state}
                   size={64}
                   theme={spinnerTheme}
+                  color={color}
                   speed={speed}
                   paused={paused}
                 />
@@ -204,6 +261,7 @@ function App() {
                 state={state}
                 size={20}
                 theme={spinnerTheme}
+                color={color}
                 speed={speed}
                 paused={paused}
               />
@@ -228,6 +286,7 @@ function App() {
             state={avatarState}
             size={64}
             theme={spinnerTheme}
+            color={color}
             speed={speed}
             paused={paused}
             aria-label={`Assistant is ${avatarState}`}

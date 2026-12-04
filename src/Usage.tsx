@@ -8,6 +8,7 @@ const FLAVORS: { id: Flavor; label: string }[] = [
   { id: 'vanilla', label: 'JavaScript' },
 ]
 const SIZES = [20, 32, 64]
+const AI_DOCS = 'https://x-mesh.github.io/ai-spinner/llms.txt'
 const INSTALL = 'npm install @x-mesh/ai-spinner'
 
 interface Choice {
@@ -15,7 +16,9 @@ interface Choice {
   state: SpinnerState
   size: number
   theme: SpinnerTheme
+  color: string | null
   speed: number
+  paused: boolean
 }
 
 /** Only options that differ from the defaults go into the snippet. */
@@ -27,6 +30,8 @@ function reactSnippet(choice: Choice) {
   const { theme, speed } = extras(choice)
   const props = [`set={${choice.set.id}}`, `state="${choice.state}"`, `size={${choice.size}}`]
   if (theme) props.push(`theme="${theme}"`)
+  if (choice.color) props.push(`color="${choice.color}"`)
+  if (choice.paused) props.push('paused')
   if (speed) props.push(`speed={${speed}}`)
   return [
     `import { Spinner } from '@x-mesh/ai-spinner'`,
@@ -40,6 +45,8 @@ function vanillaSnippet(choice: Choice) {
   const { theme, speed } = extras(choice)
   const options = [`set: ${choice.set.id}`, `state: '${choice.state}'`, `size: ${choice.size}`]
   if (theme) options.push(`theme: '${theme}'`)
+  if (choice.color) options.push(`color: '${choice.color}'`)
+  if (choice.paused) options.push('paused: true')
   if (speed) options.push(`speed: ${speed}`)
   return [
     `import { mountSpinner } from '@x-mesh/ai-spinner/vanilla'`,
@@ -56,7 +63,7 @@ type CopyStatus = 'idle' | 'copied' | 'failed'
 
 const COPY_LABEL: Record<CopyStatus, string> = { idle: 'Copy', copied: 'Copied', failed: 'Copy failed' }
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text, label = COPY_LABEL.idle }: { text: string; label?: string }) {
   const [status, setStatus] = useState<CopyStatus>('idle')
 
   useEffect(() => {
@@ -77,7 +84,7 @@ function CopyButton({ text }: { text: string }) {
 
   return (
     <button type="button" className="copy" onClick={copy} aria-live="polite">
-      {COPY_LABEL[status]}
+      {status === 'idle' ? label : COPY_LABEL[status]}
     </button>
   )
 }
@@ -87,25 +94,42 @@ interface UsageProps {
   state: SpinnerState
   onStateChange: (state: SpinnerState) => void
   theme: SpinnerTheme
+  color: string | null
   speed: number
   paused: boolean
 }
 
-export function Usage({ set, state, onStateChange, theme, speed, paused }: UsageProps) {
+export function Usage({ set, state, onStateChange, theme, color, speed, paused }: UsageProps) {
   const [flavor, setFlavor] = useState<Flavor>('react')
   const [size, setSize] = useState(32)
-  const choice = { set, state, size, theme, speed }
+  const choice = { set, state, size, theme, color, speed, paused }
   const code = flavor === 'react' ? reactSnippet(choice) : vanillaSnippet(choice)
 
+  const prompt = [
+    `Add @x-mesh/ai-spinner to my project using ${flavor === 'react' ? 'React' : 'plain JavaScript'}.`,
+    `Read the integration guide at ${AI_DOCS}.`,
+    'Inspect the project and integrate the spinner into the relevant AI loading UI. Keep the example settings as the initial configuration and wire state changes to the actual activity when available.',
+    'Install the package using the project’s package manager. Follow the guide for accessibility and cleanup.',
+    '',
+    `\`\`\`${flavor === 'react' ? 'tsx' : 'js'}`,
+    code,
+    '```',
+  ].join('\n')
+
   return (
-    <section aria-labelledby="usage-title">
+    <section className="workbench-output" aria-labelledby="usage-title">
       <h2 id="usage-title">
         Use it <span className="dim">code for the set and state you pick</span>
       </h2>
       <div className="usage">
         <div className="usage-preview">
           <div className="usage-stage">
-            <Spinner set={set} state={state} size={size} theme={theme} speed={speed} paused={paused} />
+            {(['Light', 'Dark'] as const).map((background) => (
+              <div key={background} className="usage-sample" data-background={background.toLowerCase()}>
+                <span className="usage-sample-label">{background}</span>
+                <Spinner {...choice} aria-label={`Assistant is ${state} on a ${background.toLowerCase()} background`} />
+              </div>
+            ))}
           </div>
           <label className="usage-field">
             <span className="control-label">State</span>
@@ -147,9 +171,10 @@ export function Usage({ set, state, onStateChange, theme, speed, paused }: Usage
           <pre className="snippet">
             <code>{code}</code>
           </pre>
-          <p className="hint">
-            Set, theme and speed follow the controls above. Click a state card below to change the state too.
-          </p>
+          <div className="ai-actions">
+            <CopyButton text={prompt} label="Copy AI Prompt" />
+            <a href={`${import.meta.env.BASE_URL}llms.txt`}>llms.txt</a>
+          </div>
         </div>
       </div>
     </section>

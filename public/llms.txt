@@ -1,0 +1,17 @@
+# AI Spinner
+
+> @x-mesh/ai-spinner is a canvas spinner library with 72 styles and nine AI activity states. It supports React and plain JavaScript.
+
+- [README and API reference](https://github.com/x-mesh/ai-spinner#readme)
+- [Interactive demo](https://x-mesh.github.io/ai-spinner/)
+- [npm package](https://www.npmjs.com/package/@x-mesh/ai-spinner)
+
+## Integration
+
+- Install with the project's package manager. For npm, run `npm install @x-mesh/ai-spinner`.
+- Import each chosen style from its own path, such as `import { galaxy } from '@x-mesh/ai-spinner/sets/galaxy'`.
+- React uses `Spinner` from `@x-mesh/ai-spinner`. Example: `<Spinner set={galaxy} state="searching" size={32} color="#417add" />`.
+- Plain JavaScript uses `mountSpinner` from `@x-mesh/ai-spinner/vanilla`. Pass an existing canvas and the options object. Use `handle.update({ state: 'composing' })` to update it and `handle.destroy()` on cleanup.
+- Supported states are `working`, `searching`, `solving`, `listening`, `connecting`, `weaving`, `composing`, `breathing` and `shaping`. Match them to actual application activity.
+- `color` overrides the ink in any theme. Use a concrete CSS color such as a hex value. Set it to `null` to restore theme-based ink. Without an override, `theme: 'auto'` follows the canvas CSS color, while `'light'` and `'dark'` select fixed inks.
+- Use the React `decorative` prop or `aria-hidden="true"` on a vanilla canvas if adjacent text describes the same status. Otherwise give the indicator an accessible label. For vanilla use `role="img"` and update `aria-label` as activity changes.

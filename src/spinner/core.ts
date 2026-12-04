@@ -12,6 +12,7 @@ export interface SpinnerOptions {
   size?: number
   /** `auto` inks with the canvas's CSS `color`, so it follows your page theme. */
   theme?: SpinnerTheme
+  color?: string | null
   speed?: number
   paused?: boolean
   /** Animation time in seconds shown while paused, and where playback resumes from; unset follows the shared clock. */
@@ -37,7 +38,7 @@ const DEFAULTS = { set: matrix, size: 64, theme: 'auto', speed: 1, paused: false
 /** Animates a spinner on an existing canvas without any framework. */
 export function mountSpinner(canvas: HTMLCanvasElement, options: SpinnerOptions): SpinnerHandle {
   const ctx = canvas.getContext('2d')
-  let current: Required<Omit<SpinnerOptions, 'startAt'>> & Pick<SpinnerOptions, 'startAt'> = { ...DEFAULTS, ...options }
+  let current: Required<Omit<SpinnerOptions, 'startAt' | 'color'>> & Pick<SpinnerOptions, 'startAt' | 'color'> = { ...DEFAULTS, ...options }
   const resize = () => {
     canvas.style.width = `${current.size}px`
     canvas.style.height = `${current.size}px`
@@ -58,7 +59,7 @@ export function mountSpinner(canvas: HTMLCanvasElement, options: SpinnerOptions)
   let drawn = ''
 
   const unsubscribe = subscribe((now) => {
-    const { state, set, size, theme, speed, paused, startAt } = current
+    const { state, set, size, theme, color, speed, paused, startAt } = current
     const frozen = paused || reducedMotion.matches
 
     if (time === null || (frozen && startAt !== undefined)) {
@@ -70,7 +71,7 @@ export function mountSpinner(canvas: HTMLCanvasElement, options: SpinnerOptions)
     anchorSpeed = speed
     if (!visible) return
 
-    const ink = theme === 'auto' ? getComputedStyle(canvas).color : PINNED_INK[theme]
+    const ink = color ?? (theme === 'auto' ? getComputedStyle(canvas).color : PINNED_INK[theme])
     const t = reducedMotion.matches ? (startAt ?? REDUCED_MOTION_TIME) : time
     const dpr = window.devicePixelRatio || 1
     const key = `${set.id}|${state}|${size}|${ink}|${dpr}|${t}`

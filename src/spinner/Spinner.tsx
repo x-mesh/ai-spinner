@@ -14,7 +14,7 @@ const DEFAULT_SIZE = 64
 export function Spinner({ 'aria-label': ariaLabel, decorative = false, ...options }: SpinnerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const handle = useRef<SpinnerHandle | null>(null)
-  const { state, set, size = DEFAULT_SIZE, theme, speed, paused, startAt } = options
+  const { state, set, size = DEFAULT_SIZE, theme, color = null, speed, paused, startAt } = options
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -28,8 +28,8 @@ export function Spinner({ 'aria-label': ariaLabel, decorative = false, ...option
   }, [])
 
   useEffect(() => {
-    handle.current?.update({ state, set, size, theme, speed, paused, startAt })
-  }, [state, set, size, theme, speed, paused, startAt])
+    handle.current?.update({ state, set, size, theme, color, speed, paused, startAt })
+  }, [state, set, size, theme, color, speed, paused, startAt])
 
   return (
     <canvas
