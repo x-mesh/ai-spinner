@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- A `color` override for React and vanilla spinners, plus presets and custom HEX input in the gallery.
+- A `Copy AI Prompt` action and an `llms.txt` integration guide.
+
+### Changed
+
+- The gallery uses a responsive workbench with side-by-side Light and Dark previews.
+
 ## [0.2.0] - 2026-11-19
 
 ### Added
@@ -35,7 +46,8 @@ First release.
 - A compact design for each set below 32 px, `theme` that follows the page color, and a still frame under `prefers-reduced-motion`.
 - The gallery page at https://x-mesh.github.io/ai-spinner/, with code for the selected set and state.
 
-[Unreleased]: https://github.com/x-mesh/ai-spinner/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/x-mesh/ai-spinner/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/x-mesh/ai-spinner/releases/tag/v0.3.0
 [0.2.0]: https://github.com/x-mesh/ai-spinner/releases/tag/v0.2.0
 [0.1.1]: https://github.com/x-mesh/ai-spinner/releases/tag/v0.1.1
 [0.1.0]: https://www.npmjs.com/package/@x-mesh/ai-spinner/v/0.1.0
