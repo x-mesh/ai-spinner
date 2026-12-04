@@ -1,10 +1,10 @@
 .page {
-  max-width: 62rem;
+  max-width: 76rem;
   margin: 0 auto;
   padding: 3rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
-  gap: 3rem;
+  gap: 1.75rem;
 }
 
 .head {
@@ -12,11 +12,13 @@
   align-items: center;
   gap: 1.25rem;
   flex-wrap: wrap;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .head h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.75rem, 4vw, 3rem);
   letter-spacing: -0.02em;
 }
 
@@ -72,7 +74,9 @@ h2 {
 
 .control-wide .segmented {
   display: grid;
-  grid-template-columns: repeat(18, minmax(0, auto));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-height: 19rem;
+  overflow-y: auto;
 }
 
 .control-wide .segmented button {
@@ -84,14 +88,6 @@ h2 {
   padding: 0.5rem 0.1rem 0.4rem;
   font-size: 0.72rem;
   letter-spacing: -0.01em;
-}
-
-/* Phones cannot fit 18 columns, so the picker scrolls inside its box instead of widening the page. */
-@media (max-width: 40rem) {
-  .control-wide .segmented {
-    grid-template-columns: repeat(18, 3.25rem);
-    overflow-x: auto;
-  }
 }
 
 .set-name {
@@ -293,7 +289,7 @@ h2 {
 
 .usage {
   display: grid;
-  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--border);
@@ -302,17 +298,39 @@ h2 {
 }
 
 .usage-preview {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
 }
 
 .usage-stage {
   display: grid;
-  place-items: center;
-  min-height: 7.5rem;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface-2);
+}
+
+.usage-sample {
+  display: grid;
+  min-height: 9rem;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  padding: 0.5rem 0 0.75rem;
+  background: #f4f4f2;
+  color: #16161a;
+}
+
+.usage-sample[data-background='dark'] {
+  background: #232327;
+  color: #f2f2f0;
+}
+
+.usage-sample-label {
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .usage-field {
@@ -393,8 +411,65 @@ h2 {
   border-color: var(--border-strong);
 }
 
-@media (max-width: 40rem) {
-  .usage {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 54rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
   }
+
+  .page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .page > .controls {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page > .workbench-output {
+    grid-column: 2;
+  }
+
+  .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 34rem) {
+  .page {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .install,
+  .usage-bar {
+    flex-wrap: wrap;
+  }
+}
+
+.color-controls,
+.ai-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ai-actions a {
+  color: var(--text);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+.hex-input {
+  width: 7.5ch;
+  box-sizing: content-box;
+  padding: 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: 0.875rem var(--mono);
 }
